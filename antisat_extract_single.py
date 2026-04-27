@@ -1,23 +1,4 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""
-antisat_cppfaithful_varkeys_single.py
-—— 在保持“门级净表、单行实例、无 assign、按 C++ 思路”的前提下，解决两件事：
-1) **密钥位数不固定**：不再强制等于 128/256，改为“从数据中估计 AntiSAT 的有效密钥位数 K*”。
-2) **并非所有 keyinput 都是 AntiSAT 密钥**：最终只把“能流入所选顶端”的那一批 key 记为 AntiSAT 的密钥集合。
 
-流程（与原 C++ 思路一致，仅将“==128”替换为自适应判定）：
-  A) 识别 key 类输入（keyinput*/KEYINPUT*/key*）。
-  B) 对每个“有真实门驱动的输出网”o，沿 FANIN 回溯到 PIs，收集能到达 o 的密钥集合 K(o)。
-  C) 候选门集合：先筛到“离 PO 最近（距离<=D_MAX）且 |K(o)| >= MIN_KEY_FLOOR”的门；
-     在这些门的 |K(o)| 的分布里，选出一个**主峰** K*（多数值/众数；如无明显峰则取最大值的稳健中位）。
-     令“候选 = { o | |K(o)| 与 K* 相等或相差不超过 TOL }”。
-  D) 在候选中按“到 PO 的最短距离、信号名稳定次序”排序，取最近者为顶端。
-  E) 顶端的 AntiSAT 密钥集合 = K(top)（天然把“无关 keyinput”排除）。
-  F) 从顶端向输入端抽锥到 PI 截止，落地 `antisat_block.v`；输出报告 `antisat_report.json`。
-
-仅针对“单行门实例”的净表；不解析 assign。
-"""
 
 import re, sys, json, statistics
 from pathlib import Path
